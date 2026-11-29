@@ -1,0 +1,57 @@
+{
+  "route": "Local HTTP loopback",
+  "valid_uploads": [
+    {
+      "relative_path": "Positive/00044.jpg",
+      "truth": 1,
+      "checkpoint_sha256": "29fc84fa9893605bffc41ff7a9f830f5cc2b8ed2370dc520ac854ee9f8615066",
+      "http_api_status": 200,
+      "http_form_status": 200,
+      "class_id": 1,
+      "crack_score": 0.9622364640235901,
+      "label": "Crack",
+      "model": "cnn",
+      "model_score": 0.9622364640235901
+    },
+    {
+      "relative_path": "Negative/00095.jpg",
+      "truth": 0,
+      "checkpoint_sha256": "29fc84fa9893605bffc41ff7a9f830f5cc2b8ed2370dc520ac854ee9f8615066",
+      "http_api_status": 200,
+      "http_form_status": 200,
+      "class_id": 0,
+      "crack_score": 0.06627547740936279,
+      "label": "No crack",
+      "model": "cnn",
+      "model_score": 0.9337245225906372
+    },
+    {
+      "relative_path": "Positive/00044.jpg",
+      "truth": 1,
+      "checkpoint_sha256": "624c7a133cd45644d19fc55fd9feb7d80ca957fb2d757260fd8c88912d0a99f9",
+      "http_api_status": 200,
+      "http_form_status": 200,
+      "class_id": 1,
+      "crack_score": 0.9709248542785645,
+      "label": "Crack",
+      "model": "mobilenet",
+      "model_score": 0.9709248542785645
+    },
+    {
+      "relative_path": "Negative/00095.jpg",
+      "truth": 0,
+      "checkpoint_sha256": "624c7a133cd45644d19fc55fd9feb7d80ca957fb2d757260fd8c88912d0a99f9",
+      "http_api_status": 200,
+      "http_form_status": 200,
+      "class_id": 0,
+      "crack_score": 0.06230603903532028,
+      "label": "No crack",
+      "model": "mobilenet",
+      "model_score": 0.9376939535140991
+    }
+  ],
+  "corrupt_upload": {
+    "http_status": 400,
+    "error": "Could not read that image. Try another JPEG, PNG, or WebP."
+  }
+}

@@ -23,3 +23,17 @@ jobs:
         run: pytest -q
       - name: Check training CLI
         run: python -m crack_detection.train --help
+      - name: Check downloader and demo entry points
+        run: |
+          python -m pip check
+          python scripts/download_dataset.py --help
+          python -m crack_detection.demo --help
+          python -m crack_detection.gradcam --help
+      - name: Build and verify report page boundaries
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq texlive-latex-base texlive-latex-recommended texlive-fonts-recommended texlive-publishers poppler-utils
+          cd report
+          pdflatex -interaction=nonstopmode -halt-on-error final_report.tex
+          pdflatex -interaction=nonstopmode -halt-on-error final_report.tex
+          bash ../scripts/check_report_pages.sh final_report.pdf

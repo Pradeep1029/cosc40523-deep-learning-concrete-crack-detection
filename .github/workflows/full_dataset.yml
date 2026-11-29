@@ -30,7 +30,7 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           python -m pip install torch==2.5.1 torchvision==0.20.1 --index-url https://download.pytorch.org/whl/cpu
-          python -m pip install -e '.[test]' 'requests>=2.31' 'matplotlib>=3.7'
+          python -m pip install -e '.[test]'
       - name: Download and verify all 40,000 real images
         run: python scripts/download_dataset.py --output data --source auto
       - name: Execute ${{ matrix.model }} on full dataset
@@ -92,9 +92,7 @@ jobs:
           pdflatex -interaction=nonstopmode -halt-on-error final_report.tex
           pdflatex -interaction=nonstopmode -halt-on-error final_report.tex
           pdfinfo final_report.pdf | grep Pages
-          test "$(pdfinfo final_report.pdf | awk '/^Pages:/ {print $2}')" -eq 6
-          ! pdftotext -f 5 -l 5 final_report.pdf - | grep -q '10.17632/5y9wdsg2zt.1'
-          pdftotext -f 6 -l 6 final_report.pdf - | grep -q '10.17632/5y9wdsg2zt.1'
+          bash ../scripts/check_report_pages.sh final_report.pdf
       - name: Upload full results and IEEE report
         uses: actions/upload-artifact@v4
         with:

@@ -1,0 +1,157 @@
+{
+  "status": "complete",
+  "dataset_root": "data",
+  "dataset_reference": "Ozgenel 2018, doi:10.17632/5y9wdsg2zt.1",
+  "dataset_total_discovered": 40000,
+  "dataset_total_used": 2000,
+  "development_subset_per_class": 1000,
+  "seed": 42,
+  "split": "image_level_stratified",
+  "split_counts": {
+    "train": {
+      "n": 1400,
+      "positive": 700,
+      "negative": 700,
+      "source_groups": null
+    },
+    "val": {
+      "n": 300,
+      "positive": 150,
+      "negative": 150,
+      "source_groups": null
+    },
+    "test": {
+      "n": 300,
+      "positive": 150,
+      "negative": 150,
+      "source_groups": null
+    }
+  },
+  "verification": {
+    "checked": 2000,
+    "size_counts": {
+      "(227, 227)": 2000
+    },
+    "unreadable": 0
+  },
+  "environment": {
+    "python": "3.11.15",
+    "torch": "2.5.1",
+    "torchvision": "0.20.1",
+    "sklearn": "1.9.1",
+    "cuda": false,
+    "platform": "macOS-27.3-arm64-arm-64bit"
+  },
+  "args": {
+    "dataset_root": "data",
+    "source_groups": null,
+    "model": "mobilenet",
+    "epochs": 5,
+    "batch_size": 64,
+    "learning_rate": 0.001,
+    "seed": 42,
+    "workers": 0,
+    "output_dir": "runs/bonus_2k/mobilenet",
+    "no_pretrained": false,
+    "no_augmentation": false,
+    "verify_images": true,
+    "save_checkpoints": true,
+    "limit_per_class": 1000
+  },
+  "models": [
+    {
+      "model": "mobilenet",
+      "best_epoch": 1,
+      "val_metrics": {
+        "accuracy": 0.9933333333333333,
+        "precision": 1.0,
+        "recall": 0.9866666666666667,
+        "f1": 0.9932885906040269,
+        "confusion_matrix": [
+          [
+            150,
+            0
+          ],
+          [
+            2,
+            148
+          ]
+        ]
+      },
+      "test_metrics": {
+        "accuracy": 0.99,
+        "precision": 0.9932885906040269,
+        "recall": 0.9866666666666667,
+        "f1": 0.9899665551839465,
+        "confusion_matrix": [
+          [
+            149,
+            1
+          ],
+          [
+            2,
+            148
+          ]
+        ]
+      },
+      "fit_seconds": 397.188,
+      "history": [
+        {
+          "epoch": 1,
+          "train_loss": 0.28681602873972484,
+          "val_accuracy": 0.9933333333333333,
+          "val_f1": 0.9932885906040269,
+          "seconds": 78.938
+        },
+        {
+          "epoch": 2,
+          "train_loss": 0.0651924538399492,
+          "val_accuracy": 0.9933333333333333,
+          "val_f1": 0.9932885906040269,
+          "seconds": 87.935
+        },
+        {
+          "epoch": 3,
+          "train_loss": 0.037858149451868876,
+          "val_accuracy": 0.9933333333333333,
+          "val_f1": 0.9932885906040269,
+          "seconds": 95.333
+        },
+        {
+          "epoch": 4,
+          "train_loss": 0.03122019043990544,
+          "val_accuracy": 0.9933333333333333,
+          "val_f1": 0.9932885906040269,
+          "seconds": 67.111
+        },
+        {
+          "epoch": 5,
+          "train_loss": 0.02471652254462242,
+          "val_accuracy": 0.9933333333333333,
+          "val_f1": 0.9932885906040269,
+          "seconds": 67.851
+        }
+      ],
+      "configuration": {
+        "epochs": 5,
+        "batch_size": 64,
+        "lr": 0.001,
+        "optimizer": "Adam",
+        "loss": "CrossEntropyLoss",
+        "augment_flips": true,
+        "image_size": 224,
+        "pretrained_imagenet_weights": true,
+        "feature_extractor_frozen": true,
+        "frozen_backbone_batchnorm_eval": true,
+        "device": "cpu",
+        "seed": 42,
+        "workers": 0
+      },
+      "checkpoint": {
+        "filename": "mobilenet.pt",
+        "sha256": "624c7a133cd45644d19fc55fd9feb7d80ca957fb2d757260fd8c88912d0a99f9",
+        "split_sha256": "72824fe36aebc28dc0d8dc28a6d87064c43c76f51548e728e27c2719e22e9a42"
+      }
+    }
+  ]
+}

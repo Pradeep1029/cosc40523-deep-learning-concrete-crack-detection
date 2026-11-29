@@ -6,6 +6,7 @@ Run: python -m crack_detection.train --dataset-root data --model all
 from __future__ import annotations
 import argparse
 import csv
+import hashlib
 import json
 import platform
 import random
@@ -118,7 +119,8 @@ def evaluate(model, loader, device):
 
 
 def run_neural(parts, model_name, root, out_dir, seed=42, epochs=5,
-               batch_size=64, lr=1e-3, workers=0, pretrained=True, augment=True):
+               batch_size=64, lr=1e-3, workers=0, pretrained=True, augment=True,
+               save_checkpoint=False):
     train_transform, eval_transform = transforms_for(model_name, augment)
     train_ds = ConcreteDataset(parts["train"], train_transform)
     val_ds = ConcreteDataset(parts["val"], eval_transform)
@@ -167,7 +169,7 @@ def run_neural(parts, model_name, root, out_dir, seed=42, epochs=5,
     validation, _, _ = evaluate(model, val_loader, device)
     test, y_true, y_pred = evaluate(model, test_loader, device)
     save_errors(parts["test"], y_true, y_pred, root, out_dir / f"{model_name}_errors.csv")
-    return {
+    result = {
         "model": model_name, "best_epoch": best_epoch,
         "val_metrics": validation, "test_metrics": test,
         "fit_seconds": round(fit_seconds, 3), "history": history,
@@ -179,6 +181,18 @@ def run_neural(parts, model_name, root, out_dir, seed=42, epochs=5,
                           "frozen_backbone_batchnorm_eval": model_name == "mobilenet",
                           "device": str(device), "seed": seed, "workers": workers},
     }
+    if save_checkpoint:
+        checkpoint = out_dir / f"{model_name}.pt"
+        temp = checkpoint.with_suffix(".pt.tmp")
+        split_hash = hashlib.sha256((out_dir / "splits.csv").read_bytes()).hexdigest()
+        torch.save({"format_version": 1, "model": model_name, "state_dict": best_state,
+                    "best_epoch": best_epoch, "split_sha256": split_hash}, temp)
+        temp.replace(checkpoint)
+        result["checkpoint"] = {
+            "filename": checkpoint.name, "sha256": hashlib.sha256(checkpoint.read_bytes()).hexdigest(),
+            "split_sha256": split_hash,
+        }
+    return result
 
 
 def verify_images(samples):
@@ -212,6 +226,8 @@ def main(argv=None):
     parser.add_argument("--no-pretrained", action="store_true")
     parser.add_argument("--no-augmentation", action="store_true")
     parser.add_argument("--verify-images", action="store_true")
+    parser.add_argument("--save-checkpoints", action="store_true",
+                        help="Save validation-selected CNN and MobileNetV2 weights locally")
     parser.add_argument("--limit-per-class", type=int, default=None,
                         help="Development-only deterministic subset; must disclose in report")
     args = parser.parse_args(argv)
@@ -265,7 +281,8 @@ def main(argv=None):
                                 epochs=args.epochs, batch_size=args.batch_size,
                                 lr=args.learning_rate, workers=args.workers,
                                 pretrained=not args.no_pretrained,
-                                augment=not args.no_augmentation)
+                                augment=not args.no_augmentation,
+                                save_checkpoint=args.save_checkpoints)
         experiment["models"].append(result)
         with (args.output_dir/"metrics.json").open("w", encoding="utf-8") as f:
             json.dump(experiment, f, indent=2, default=str)

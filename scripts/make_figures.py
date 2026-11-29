@@ -40,6 +40,20 @@ def render(metrics_file: Path, out_dir: Path):
             ax.set(xlabel="Epoch", ylabel="Metric", ylim=(0, 1.05), title=f"{m['model']} validation learning")
             ax.legend(); fig.tight_layout()
             fig.savefig(out_dir/f"{m['model']}_learning.pdf"); plt.close(fig)
+    if data.get("dataset_total_used") == 40000 and {"cnn", "mobilenet"} <= set(names):
+        fig, ax = plt.subplots(figsize=(6.6, 2.5), layout="constrained")
+        for name, label, color, marker in (("cnn", "Small CNN", "#543384", "o"),
+                                            ("mobilenet", "MobileNetV2", "#126B65", "s")):
+            h = next(m["history"] for m in models if m["model"] == name)
+            ax.plot([r["epoch"] for r in h], [r["val_f1"] for r in h],
+                    marker=marker, markersize=4, color=color, label=label)
+        ax.set(xlabel="Epoch", ylabel="Validation F1", xticks=range(1, 6),
+               ylim=(.982, 1.001), yticks=[.985, .990, .995, 1.000])
+        ax.grid(axis="y", color=".88", linewidth=.7)
+        ax.spines[["top", "right"]].set_visible(False)
+        ax.legend(loc="lower right", frameon=False)
+        fig.savefig(out_dir/"full_validation_f1.pdf")
+        plt.close(fig)
     table = ["Model & Accuracy & Precision & Recall & F1 & Train s \\\\ ", "\\hline"]
     for m in models:
         x = m["test_metrics"]

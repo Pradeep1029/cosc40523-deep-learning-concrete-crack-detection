@@ -1,0 +1,53 @@
+src/crack_detection/train.py:240: UserWarning: IMAGE-LEVEL SPLIT: crops from the same source photograph can cross partitions. This is not a source-photograph-independent evaluation.
+  warnings.warn("IMAGE-LEVEL SPLIT: crops from the same source photograph can cross partitions. "
+src/crack_detection/train.py:246: UserWarning: Development subset only: these results are NOT full-dataset results
+  warnings.warn("Development subset only: these results are NOT full-dataset results", stacklevel=1)
+mobilenet epoch 1/5: val_F1=0.9933
+mobilenet epoch 2/5: val_F1=0.9933
+mobilenet epoch 3/5: val_F1=0.9933
+mobilenet epoch 4/5: val_F1=0.9933
+mobilenet epoch 5/5: val_F1=0.9933
+{
+  "split": "image_level_stratified",
+  "counts": {
+    "train": {
+      "n": 1400,
+      "positive": 700,
+      "negative": 700,
+      "source_groups": null
+    },
+    "val": {
+      "n": 300,
+      "positive": 150,
+      "negative": 150,
+      "source_groups": null
+    },
+    "test": {
+      "n": 300,
+      "positive": 150,
+      "negative": 150,
+      "source_groups": null
+    }
+  },
+  "models": [
+    {
+      "model": "mobilenet",
+      "test_metrics": {
+        "accuracy": 0.99,
+        "precision": 0.9932885906040269,
+        "recall": 0.9866666666666667,
+        "f1": 0.9899665551839465,
+        "confusion_matrix": [
+          [
+            149,
+            1
+          ],
+          [
+            2,
+            148
+          ]
+        ]
+      }
+    }
+  ]
+}

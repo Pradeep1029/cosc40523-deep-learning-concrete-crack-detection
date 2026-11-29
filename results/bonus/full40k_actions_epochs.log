@@ -1,0 +1,10 @@
+mobilenet full dataset	Training output	2026-11-11T02:18:29.3378966Z mobilenet epoch 1/5: val_F1=0.9978
+mobilenet full dataset	Training output	2026-11-11T02:35:42.3671062Z mobilenet epoch 2/5: val_F1=0.9985
+mobilenet full dataset	Training output	2026-11-11T02:53:02.5930136Z mobilenet epoch 3/5: val_F1=0.9988
+mobilenet full dataset	Training output	2026-11-11T03:10:22.4327976Z mobilenet epoch 4/5: val_F1=0.9990
+mobilenet full dataset	Training output	2026-11-11T03:27:42.5187372Z mobilenet epoch 5/5: val_F1=0.9990
+cnn full dataset	Training output	2026-11-11T02:13:19.2721033Z cnn epoch 1/5: val_F1=0.9846
+cnn full dataset	Training output	2026-11-11T02:25:01.2259549Z cnn epoch 2/5: val_F1=0.9947
+cnn full dataset	Training output	2026-11-11T02:36:43.9557097Z cnn epoch 3/5: val_F1=0.9943
+cnn full dataset	Training output	2026-11-11T02:48:24.0151606Z cnn epoch 4/5: val_F1=0.9945
+cnn full dataset	Training output	2026-11-11T03:00:06.6951096Z cnn epoch 5/5: val_F1=0.9957

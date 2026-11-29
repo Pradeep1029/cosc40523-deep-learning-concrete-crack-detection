@@ -1,0 +1,48 @@
+\appendices
+\section{Bonus Credit Evidence}
+\subsection{Experiment tracking (1.25\%)}
+The original 40,000-patch run used seed 42 and a shared split (28,000 train, 6,000 validation, 6,000 test). The two neural models used five epochs, batch size 64, Adam at $10^{-3}$, and random flips on training only. The saved JSON records per-epoch loss and validation F1, checkpoint selection, timing, test confusion matrices, model settings, and the Python 3.11.18 / PyTorch 2.5.1 CPU environment. The repository also retains the image split, prediction-error CSVs, and the dataset archive hash. Fig.~\ref{fig:bonus-tracking} shows the measured validation curves.
+
+\begin{center}
+\includegraphics[width=.74\textwidth]{figures/full_validation_f1.pdf}
+\par\smallskip
+\refstepcounter{figure}\label{fig:bonus-tracking}
+\small\textbf{Fig.~\thefigure.} Original full-run validation curves, with the vertical axis zoomed in. Both models selected epoch five.\par
+\end{center}
+
+\noindent\textbf{Evidence trail.}
+\href{https://github.com/Pradeep1029/cosc40523-deep-learning-concrete-crack-detection/actions/runs/42942923951}{Run 42942923951} completed all three fit jobs but failed in its later report job.
+\href{https://github.com/Pradeep1029/cosc40523-deep-learning-concrete-crack-detection/actions/runs/42958596193}{Run 42958596193} built the report from the saved fits.
+The separate 2,000-patch flips pilot (test F1 0.9868 with flips and 0.9695 without) used the same split for both settings.
+\href{https://github.com/Pradeep1029/cosc40523-deep-learning-concrete-crack-detection/actions/runs/44007398099}{Run 44007398099} completed both fits and uploaded the artifact before its final Git save step failed. The exact metrics, configurations, and log excerpts are in the repository's \texttt{results/} and \texttt{results/bonus/} directories.
+
+\subsection{Model interpretation (1.25\%)}
+The original workflow did not retain weights. We trained new CNN and ImageNet-initialized MobileNetV2 checkpoints on November 28, 2026, on the same fixed 2,000-patch split as the pilot (1,400/300/300). Each model ran separately for five epochs, seed 42, batch size 64, Adam at $10^{-3}$, flips on, no loader workers, and a five-thread OpenMP setting on Apple Silicon with PyTorch 2.5.1 and torchvision 0.20.1. The dataset archive and split hashes match the saved original archive and pilot split, respectively. These are new fits. Their scores and heatmaps do not describe the original 40,000-patch models or replace the augmentation results.
+
+\input{bonus_model_results.tex}
+
+We applied Grad-CAM~\cite{selvaraju2017} to the predicted class logit at the last CNN convolution (32 by 32) and MobileNetV2 convolution block (7 by 7). We checked that the reloaded models reproduced their own test confusion matrices and exact error paths. For each model, we used the first filename alphabetically in each correct or incorrect prediction category, when present. The code, sample IDs, labels, scores, epoch logs, and checkpoint SHA-256 values are in \texttt{results/bonus/} and the accompanying implementation.
+
+\clearpage
+\begin{center}
+\includegraphics[width=\textwidth]{figures/gradcam_gallery.pdf}
+\par\smallskip
+\refstepcounter{figure}\label{fig:bonus-gradcam}
+\small\textbf{Fig.~\thefigure.} Grad-CAM from the separate 2,000-patch retrains. TP/TN are correct crack/no-crack predictions. FP is a false alarm and FN is a missed crack. Images: \"Ozgenel~\cite{ozgenel2018data}, CC BY 4.0.\par
+\end{center}
+
+\input{bonus_visual_reading.tex}
+
+\subsection{Runnable demonstration (1.25\%)}
+The local browser app takes a JPEG, PNG, or WebP patch and shows the selected checkpoint's prediction and softmax score. This score is not calibrated. The app checks the checkpoint against its run record before loading it and uses the matching evaluation transform. The
+\href{https://github.com/Pradeep1029/cosc40523-deep-learning-concrete-crack-detection#runnable-demo}{demo instructions}
+cover setup, the small
+\href{https://github.com/Pradeep1029/cosc40523-deep-learning-concrete-crack-detection/releases/tag/vectorise-demo-v1}{checkpoint download},
+and retraining from the public dataset. Neither weight files nor the dataset are tracked in Git.
+
+\begin{center}
+\includegraphics[width=.56\textwidth]{figures/demo_browser.png}
+\par\smallskip
+\refstepcounter{figure}\label{fig:bonus-demo}
+\small\textbf{Fig.~\thefigure.} A real browser upload to the running app using a held-out patch and a validation-selected checkpoint. Both models were exercised with positive and negative patches. The machine-readable smoke record includes case-level scores and invalid-upload handling.\par
+\end{center}

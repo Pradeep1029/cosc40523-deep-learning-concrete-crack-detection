@@ -7,6 +7,7 @@
 \usepackage{cite}
 \usepackage{microtype}
 \usepackage{url}
+\usepackage[hidelinks]{hyperref}
 \providecommand{\AblationTable}{}
 \providecommand{\AblationSummary}{The separate small-sample comparison is reported as a pilot, not a second full-dataset benchmark.}
 \IfFileExists{ablation_generated.tex}{\input{ablation_generated.tex}}{}
@@ -216,9 +217,7 @@ The public repository contains the training program, dataset downloader, Python 
 
 A complete reproduction of the primary experiment should use the same 40,000-image release, not a development subset or the results from a different paper. The split files in the repository also allow another student to check which examples were evaluated. The short augmentation pilot is labeled separately to avoid mixing its scores with the full-data table.
 
-\subsection{Next step and conclusion}
-
-\subsection{What a stronger follow-up would need}
+\subsection{Conclusion and follow-up}
 A genuinely new-photo test would first identify which patches came from each original photograph. We would put whole photographs into one partition each, check the resulting class counts, and then train the models again from scratch using training photographs only. That would answer a different and more useful question: can the learned features handle a new concrete surface instead of a new crop of a familiar one? The group-splitting option is already implemented, but using it with guessed IDs would create false confidence rather than prevent leakage.
 
 We would also need examples from places other than the source campus, including photographs with different lighting, surface roughness, stains, repair marks, and cameras. Those conditions are not directly measured by the current benchmark. A small manually reviewed collection of independent photos would be a better test of deployment usefulness than another decimal place of accuracy on the same patch dataset. This is why we do not turn the 99.90\% figure into a claim that the model is ready to inspect bridges or buildings without people.
@@ -229,10 +228,14 @@ We completed the three-model comparison on all 40,000 patches. Logistic regressi
 
 % References start outside the five-page main-content limit.
 \clearpage
-\begin{thebibliography}{4}
+\begin{thebibliography}{5}
 \bibitem{ozgenel2018data} \c{C}. F. \"Ozgenel, ``Concrete Crack Images for Classification,'' Mendeley Data, ver. 1, 2018. doi: 10.17632/5y9wdsg2zt.1.
 \bibitem{ozgenel2018paper} \c{C}. F. \"Ozgenel and A. G\"onen\c{c} Sorgu\c{c}, ``Performance Comparison of Pretrained Convolutional Neural Networks on Crack Detection in Buildings,'' in \emph{Proc. 35th ISARC}, 2018, pp. 693--700. doi: 10.22260/ISARC2018/0094.
 \bibitem{zhang2016} L. Zhang, F. Yang, Y. D. Zhang, and Y. J. Zhu, ``Road Crack Detection Using Deep Convolutional Neural Network,'' in \emph{Proc. IEEE ICIP}, 2016, pp. 3708--3712. doi: 10.1109/ICIP.2016.7533052.
 \bibitem{sandler2018} M. Sandler, A. Howard, M. Zhu, A. Zhmoginov, and L.-C. Chen, ``MobileNetV2: Inverted Residuals and Linear Bottlenecks,'' in \emph{Proc. IEEE/CVF CVPR}, 2018, pp. 4510--4520. doi: 10.1109/CVPR.2018.00474.
+\bibitem{selvaraju2017} R. R. Selvaraju, M. Cogswell, A. Das, R. Vedantam, D. Parikh, and D. Batra, ``Grad-CAM: Visual Explanations From Deep Networks via Gradient-Based Localization,'' in \emph{Proc. IEEE ICCV}, 2017, pp. 618--626. doi: 10.1109/ICCV.2017.74.
 \end{thebibliography}
+\clearpage
+\onecolumn
+\input{bonus_evidence.tex}
 \end{document}
