@@ -1,0 +1,157 @@
+{
+  "selection": "First path alphabetically in each observed TP, TN, FP and FN category of each checkpoint's own test split. No substitute for empty categories.",
+  "method": "Grad-CAM on the predicted-class pre-softmax logit. Positive spatial evidence normalized per image. Blank if no positive evidence.",
+  "dataset": "Concrete Crack Images for Classification, DOI 10.17632/5y9wdsg2zt.1, CC BY 4.0",
+  "models": {
+    "cnn": {
+      "checkpoint": {
+        "filename": "cnn.pt",
+        "sha256": "29fc84fa9893605bffc41ff7a9f830f5cc2b8ed2370dc520ac854ee9f8615066",
+        "split_sha256": "72824fe36aebc28dc0d8dc28a6d87064c43c76f51548e728e27c2719e22e9a42"
+      },
+      "target_layer": "features.8 (last convolution)",
+      "dataset_total_used": 2000,
+      "test_metrics": {
+        "accuracy": 0.9833333333333333,
+        "precision": 0.9738562091503268,
+        "recall": 0.9933333333333333,
+        "f1": 0.9834983498349835,
+        "confusion_matrix": [
+          [
+            146,
+            4
+          ],
+          [
+            1,
+            149
+          ]
+        ]
+      },
+      "examples": [
+        {
+          "relative_path": "Positive/00044.jpg",
+          "outcome": "TP",
+          "true_label": 1,
+          "predicted_label": 1,
+          "model_score": 0.9622364640235901,
+          "activation_grid": [
+            32,
+            32
+          ],
+          "positive_map_peak": 0.01914413832128048
+        },
+        {
+          "relative_path": "Negative/00095.jpg",
+          "outcome": "TN",
+          "true_label": 0,
+          "predicted_label": 0,
+          "model_score": 0.9337245225906372,
+          "activation_grid": [
+            32,
+            32
+          ],
+          "positive_map_peak": 0.00015215827443171293
+        },
+        {
+          "relative_path": "Negative/00451.jpg",
+          "outcome": "FP",
+          "true_label": 0,
+          "predicted_label": 1,
+          "model_score": 0.9999840259552002,
+          "activation_grid": [
+            32,
+            32
+          ],
+          "positive_map_peak": 0.01967700757086277
+        },
+        {
+          "relative_path": "Positive/10256_1.jpg",
+          "outcome": "FN",
+          "true_label": 1,
+          "predicted_label": 0,
+          "model_score": 0.6631624102592468,
+          "activation_grid": [
+            32,
+            32
+          ],
+          "positive_map_peak": 0.0
+        }
+      ]
+    },
+    "mobilenet": {
+      "checkpoint": {
+        "filename": "mobilenet.pt",
+        "sha256": "624c7a133cd45644d19fc55fd9feb7d80ca957fb2d757260fd8c88912d0a99f9",
+        "split_sha256": "72824fe36aebc28dc0d8dc28a6d87064c43c76f51548e728e27c2719e22e9a42"
+      },
+      "target_layer": "features.18 (last convolution block)",
+      "dataset_total_used": 2000,
+      "test_metrics": {
+        "accuracy": 0.99,
+        "precision": 0.9932885906040269,
+        "recall": 0.9866666666666667,
+        "f1": 0.9899665551839465,
+        "confusion_matrix": [
+          [
+            149,
+            1
+          ],
+          [
+            2,
+            148
+          ]
+        ]
+      },
+      "examples": [
+        {
+          "relative_path": "Positive/00044.jpg",
+          "outcome": "TP",
+          "true_label": 1,
+          "predicted_label": 1,
+          "model_score": 0.9709248542785645,
+          "activation_grid": [
+            7,
+            7
+          ],
+          "positive_map_peak": 0.15403176844120026
+        },
+        {
+          "relative_path": "Negative/00095.jpg",
+          "outcome": "TN",
+          "true_label": 0,
+          "predicted_label": 0,
+          "model_score": 0.9376938343048096,
+          "activation_grid": [
+            7,
+            7
+          ],
+          "positive_map_peak": 0.05870470777153969
+        },
+        {
+          "relative_path": "Negative/01871.jpg",
+          "outcome": "FP",
+          "true_label": 0,
+          "predicted_label": 1,
+          "model_score": 0.8382518291473389,
+          "activation_grid": [
+            7,
+            7
+          ],
+          "positive_map_peak": 0.1799878478050232
+        },
+        {
+          "relative_path": "Positive/10141_1.jpg",
+          "outcome": "FN",
+          "true_label": 1,
+          "predicted_label": 0,
+          "model_score": 0.5347249507904053,
+          "activation_grid": [
+            7,
+            7
+          ],
+          "positive_map_peak": 0.034528668969869614
+        }
+      ]
+    }
+  }
+}

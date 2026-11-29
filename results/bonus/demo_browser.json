@@ -1,0 +1,31 @@
+{
+  "browser": "Chrome",
+  "browser_version": "158.0.8127.88",
+  "cases": [
+    {
+      "model": "cnn",
+      "outcome": "TN",
+      "image": "Negative/00095.jpg",
+      "result": "No crack\nModel score 93.37%\nSmall CNN · 2,000 patches · epoch 5 · crack score 6.63%"
+    },
+    {
+      "model": "cnn",
+      "outcome": "TP",
+      "image": "Positive/00044.jpg",
+      "result": "Crack\nModel score 96.22%\nSmall CNN · 2,000 patches · epoch 5 · crack score 96.22%"
+    },
+    {
+      "model": "mobilenet",
+      "outcome": "TN",
+      "image": "Negative/00095.jpg",
+      "result": "No crack\nModel score 93.77%\nMobileNetV2 · 2,000 patches · epoch 1 · crack score 6.23%"
+    },
+    {
+      "model": "mobilenet",
+      "outcome": "TP",
+      "image": "Positive/00044.jpg",
+      "result": "Crack\nModel score 97.09%\nMobileNetV2 · 2,000 patches · epoch 1 · crack score 97.09%"
+    }
+  ],
+  "corrupt_upload": "Could not read that image. Try another JPEG, PNG, or WebP."
+}

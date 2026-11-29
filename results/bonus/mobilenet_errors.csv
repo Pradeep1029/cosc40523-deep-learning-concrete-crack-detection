@@ -1,0 +1,4 @@
+relative_path,true_label,predicted_label,error_type
+Positive/10141_1.jpg,1,0,false_negative
+Negative/01871.jpg,0,1,false_positive
+Positive/10256_1.jpg,1,0,false_negative

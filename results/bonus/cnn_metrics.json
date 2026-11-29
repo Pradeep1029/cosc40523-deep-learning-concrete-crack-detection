@@ -1,0 +1,157 @@
+{
+  "status": "complete",
+  "dataset_root": "data",
+  "dataset_reference": "Ozgenel 2018, doi:10.17632/5y9wdsg2zt.1",
+  "dataset_total_discovered": 40000,
+  "dataset_total_used": 2000,
+  "development_subset_per_class": 1000,
+  "seed": 42,
+  "split": "image_level_stratified",
+  "split_counts": {
+    "train": {
+      "n": 1400,
+      "positive": 700,
+      "negative": 700,
+      "source_groups": null
+    },
+    "val": {
+      "n": 300,
+      "positive": 150,
+      "negative": 150,
+      "source_groups": null
+    },
+    "test": {
+      "n": 300,
+      "positive": 150,
+      "negative": 150,
+      "source_groups": null
+    }
+  },
+  "verification": {
+    "checked": 2000,
+    "size_counts": {
+      "(227, 227)": 2000
+    },
+    "unreadable": 0
+  },
+  "environment": {
+    "python": "3.11.15",
+    "torch": "2.5.1",
+    "torchvision": "0.20.1",
+    "sklearn": "1.9.1",
+    "cuda": false,
+    "platform": "macOS-27.3-arm64-arm-64bit"
+  },
+  "args": {
+    "dataset_root": "data",
+    "source_groups": null,
+    "model": "cnn",
+    "epochs": 5,
+    "batch_size": 64,
+    "learning_rate": 0.001,
+    "seed": 42,
+    "workers": 0,
+    "output_dir": "runs/bonus_2k/cnn",
+    "no_pretrained": false,
+    "no_augmentation": false,
+    "verify_images": true,
+    "save_checkpoints": true,
+    "limit_per_class": 1000
+  },
+  "models": [
+    {
+      "model": "cnn",
+      "best_epoch": 5,
+      "val_metrics": {
+        "accuracy": 0.98,
+        "precision": 0.9736842105263158,
+        "recall": 0.9866666666666667,
+        "f1": 0.9801324503311258,
+        "confusion_matrix": [
+          [
+            146,
+            4
+          ],
+          [
+            2,
+            148
+          ]
+        ]
+      },
+      "test_metrics": {
+        "accuracy": 0.9833333333333333,
+        "precision": 0.9738562091503268,
+        "recall": 0.9933333333333333,
+        "f1": 0.9834983498349835,
+        "confusion_matrix": [
+          [
+            146,
+            4
+          ],
+          [
+            1,
+            149
+          ]
+        ]
+      },
+      "fit_seconds": 94.492,
+      "history": [
+        {
+          "epoch": 1,
+          "train_loss": 0.35705787650176457,
+          "val_accuracy": 0.5,
+          "val_f1": 0.0,
+          "seconds": 15.026
+        },
+        {
+          "epoch": 2,
+          "train_loss": 0.2050817896638598,
+          "val_accuracy": 0.8133333333333334,
+          "val_f1": 0.7741935483870968,
+          "seconds": 18.276
+        },
+        {
+          "epoch": 3,
+          "train_loss": 0.13846946809973035,
+          "val_accuracy": 0.9766666666666667,
+          "val_f1": 0.9767441860465116,
+          "seconds": 20.434
+        },
+        {
+          "epoch": 4,
+          "train_loss": 0.11240661697728294,
+          "val_accuracy": 0.9433333333333334,
+          "val_f1": 0.9399293286219081,
+          "seconds": 18.5
+        },
+        {
+          "epoch": 5,
+          "train_loss": 0.09849263897963932,
+          "val_accuracy": 0.98,
+          "val_f1": 0.9801324503311258,
+          "seconds": 22.254
+        }
+      ],
+      "configuration": {
+        "epochs": 5,
+        "batch_size": 64,
+        "lr": 0.001,
+        "optimizer": "Adam",
+        "loss": "CrossEntropyLoss",
+        "augment_flips": true,
+        "image_size": 128,
+        "pretrained_imagenet_weights": false,
+        "feature_extractor_frozen": false,
+        "frozen_backbone_batchnorm_eval": false,
+        "device": "cpu",
+        "seed": 42,
+        "workers": 0
+      },
+      "checkpoint": {
+        "filename": "cnn.pt",
+        "sha256": "29fc84fa9893605bffc41ff7a9f830f5cc2b8ed2370dc520ac854ee9f8615066",
+        "split_sha256": "72824fe36aebc28dc0d8dc28a6d87064c43c76f51548e728e27c2719e22e9a42"
+      }
+    }
+  ]
+}
