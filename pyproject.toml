@@ -3,9 +3,10 @@ requires = ["setuptools>=68", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "cosc40523-concrete-crack-detection"
-version = "0.2.0"
-description = "Reproducible concrete crack image classification experiments"
+name = "vectorise-concrete-crack-detection"
+version = "0.2.1"
+description = "Vectorise concrete crack detection for COSC 50523 Deep Learning"
+authors = [{name = "Jayapradeep Jayaraman Srinivas"}]
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = ["numpy>=1.26,<3", "Pillow>=10,<13", "scikit-learn>=1.4,<2", "torch>=2.2,<3", "torchvision>=0.17,<1", "matplotlib>=3.7,<4", "requests>=2.32,<3", "Flask>=3.1,<4"]
