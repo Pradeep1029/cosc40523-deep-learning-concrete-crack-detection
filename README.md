@@ -1,35 +1,35 @@
 # Concrete crack detection — COSC 50523
 
 Fall 2026, TCU  
-Jayapradeep Jayaraman Srinivas and Harshvardhan Datre (Team Vectorise)
+**Jayapradeep Jayaraman Srinivas** · Vectorise · Individual project
 
-This is our deep learning project. We trained three classifiers to predict whether a photo patch of concrete contains a crack:
+I trained three classifiers to predict whether a concrete patch contains a crack:
 
 - Logistic regression on 16×16 grayscale pixels.
 - A small CNN trained from scratch on 128×128 RGB images.
 - MobileNetV2, starting from ImageNet weights, with its feature extractor frozen and a new two-class head.
 
-The code, report, and real results are here. The dataset and checkpoint weights are not tracked in Git. The optional demo checkpoints are available separately as release assets.
+The repository includes the code, IEEE report, and experiment records. The dataset and checkpoint files are kept out of Git. The optional demo checkpoints are available separately. The URL retains an older course number, but the submission is for COSC 50523.
 
 ## Results
 
-We evaluated all three models on the same 6,000 held-out patches from the 40,000-image dataset. The random seed was 42.
+All three models were tested on the same 6,000 held-out patches from the 40,000-image dataset. The random seed was 42.
 
 | Model | Accuracy | Precision | Recall | F1 | False positives | False negatives |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | Logistic regression | 90.50% | 93.86% | 86.67% | 0.9012 | 170 | 400 |
-| Our CNN | 99.73% | 99.80% | 99.67% | 0.9973 | 6 | 10 |
+| Small CNN | 99.73% | 99.80% | 99.67% | 0.9973 | 6 | 10 |
 | MobileNetV2 | 99.90% | 99.80% | 100.00% | 0.9990 | 6 | 0 |
 
-Those are the results from our actual training runs, not numbers taken from another paper. All three [original fit jobs](https://github.com/Pradeep1029/cosc40523-deep-learning-concrete-crack-detection/actions/runs/42942923951) passed. The report step in that workflow failed, then a [separate successful run](https://github.com/Pradeep1029/cosc40523-deep-learning-concrete-crack-detection/actions/runs/42958596193) rendered the report from the recorded metrics.
+All three [original fit jobs](https://github.com/Pradeep1029/cosc40523-deep-learning-concrete-crack-detection/actions/runs/42942923951) passed. The report step in that workflow failed, then a [separate successful run](https://github.com/Pradeep1029/cosc40523-deep-learning-concrete-crack-detection/actions/runs/42958596193) rendered the report from the recorded metrics.
 
-**Important limitation:** This dataset was cut from 458 original photos. We had no verified mapping from each patch back to its parent photo, so our random train/validation/test split can put different crops of the same photo into different sets. These scores are for *held-out patches*. They do not tell us how well the models would work on photographs of a new building. We discuss this in the report.
+**Important limitation:** This dataset was cut from 458 original photos. Without a verified mapping from patches to parent photos, the random split can put crops from the same photo in different sets. These scores describe *held-out patches*. They do not establish how well the models work on photos from a new building.
 
 ## Dataset
 
-We used Ç. F. Özgenel's [Concrete Crack Images for Classification](https://doi.org/10.17632/5y9wdsg2zt.1), version 1 (CC BY 4.0): 20,000 cracked and 20,000 non-cracked 227×227 RGB images.
+The dataset is Ç. F. Özgenel's [Concrete Crack Images for Classification](https://doi.org/10.17632/5y9wdsg2zt.1), version 1 (CC BY 4.0): 20,000 cracked and 20,000 non-cracked 227×227 RGB images.
 
-The original source is Mendeley Data. For the completed runs we downloaded a [public Kaggle mirror](https://www.kaggle.com/datasets/arnavr10880/concrete-crack-images-for-classification), checked the class counts, and opened all 40,000 files to confirm their dimensions. The downloaded archive's SHA-256 is recorded in `results/dataset_provenance.json`.
+The original source is Mendeley Data. The experiment used a [public Kaggle mirror](https://www.kaggle.com/datasets/arnavr10880/concrete-crack-images-for-classification) and verified the class counts and dimensions of all 40,000 patches. The downloaded archive's SHA-256 is recorded in `results/dataset_provenance.json`.
 
 To get the same data, run:
 
@@ -49,7 +49,7 @@ data/
 
 ## Set up and run
 
-Use Python 3.11 for the closest match to our experiment. PyTorch 2.5.1 (CPU) and torchvision 0.20.1 were used for the published numbers. Use the appropriate PyTorch installation from [pytorch.org](https://pytorch.org/get-started/locally/) for your own machine; other versions or GPUs can cause small differences.
+Use Python 3.11 to match the recorded experiment. PyTorch 2.5.1 (CPU) and torchvision 0.20.1 were used for the published numbers. Use the appropriate PyTorch installation from [pytorch.org](https://pytorch.org/get-started/locally/) for your own machine; other versions or GPUs can cause small differences.
 
 ```bash
 python3 -m venv .venv
@@ -71,18 +71,24 @@ done
 python scripts/merge_runs.py --run-dir runs/per_model --output-dir runs/final_seed42
 ```
 
-This takes a while on CPU: our CNN took about 59 minutes to fit, and MobileNetV2 about 87 minutes. The [full-dataset workflow](.github/workflows/full_dataset.yml) shows the exact environment and commands.
+The recorded CPU runs took about 59 minutes for the CNN and 87 minutes for MobileNetV2. The [full-dataset workflow](.github/workflows/full_dataset.yml) shows the exact environment and commands.
 
 MobileNetV2 downloads ImageNet-1K V1 weights on its first run. **Do not use `--no-pretrained` when trying to reproduce the transfer-learning result.** That changes the experiment.
 
-After training, create the figures and report from the saved metrics:
+Plot a rerun in its own output directory so its results stay separate from the submitted figures:
 
 ```bash
 python scripts/make_figures.py \
-  --metrics runs/final_seed42/metrics.json --output-dir report/figures
-python scripts/export_report_results.py \
-  --metrics runs/final_seed42/metrics.json --output report/results_generated.tex
-cd report && pdflatex final_report.tex && pdflatex final_report.tex
+  --metrics runs/final_seed42/metrics.json --output-dir runs/final_seed42/figures
+```
+
+The submitted IEEE report uses the original results in `results/` and the committed figures in `report/figures/`. To rebuild that PDF from the repository, use a LaTeX installation with IEEEtran and run:
+
+```bash
+cd report
+pdflatex -interaction=nonstopmode -halt-on-error final_report.tex
+pdflatex -interaction=nonstopmode -halt-on-error final_report.tex
+bash ../scripts/check_report_pages.sh final_report.pdf
 ```
 
 ## Runnable demo
@@ -102,7 +108,7 @@ Select **Small CNN** or **MobileNetV2** and upload one of the samples from `runs
 
 ### Rebuild the checkpoints and Grad-CAM evidence
 
-The original 40,000-patch workflow did not save checkpoints. For the demo and Grad-CAM, we retrained both models separately on the same deterministic 2,000-patch subset used by the flip pilot. The checkpoint fits are **separate experiments**. Their metrics do not replace the full-dataset or flip-pilot tables.
+The original 40,000-patch workflow did not save checkpoints. Both models were retrained for the demo and Grad-CAM on the same fixed 2,000-patch subset used by the flip pilot. The checkpoint fits are **separate experiments**. Their metrics do not replace the full-dataset or flip-pilot tables.
 
 The recorded retrain used Python 3.11.15, PyTorch 2.5.1, torchvision 0.20.1, NumPy 2.4.6, scikit-learn 1.9.1, SciPy 1.17.1, and Pillow 12.3.0 on Apple Silicon CPU. Supplemental package and run settings are in [the run record](results/bonus/README.md). Versions or numerical kernels on other machines can change weights and scores.
 
@@ -139,6 +145,8 @@ The [bonus evidence directory](results/bonus/) contains the new metrics and logs
 
 ## Saved files
 
+See the [submission checklist](SUBMISSION_NOTES.md) for the files to upload and the presentation setup.
+
 - `report/final_report.pdf` — the IEEE paper (five pages of main content, then references and the bonus appendix).
 - `report/final_report.tex` — editable LaTeX source.
 - `results/full40k_seed42_metrics.json` — all three models, settings, timing, and test counts.
@@ -147,11 +155,11 @@ The [bonus evidence directory](results/bonus/) contains the new metrics and logs
 - `results/dataset_provenance.json` — the dataset mirror and archive hash.
 - `report/figures/` — plots made from measured data and examples of real errors.
 
-We also compared the same CNN with and without random horizontal/vertical flips on a smaller, fixed 2,000-patch subset (300 held-out test images). With flips, test accuracy was 98.67% and F1 was 0.9868. Without flips, accuracy was 97.00% and F1 was 0.9695. Both runs used five epochs, the same seed, and identical split assignments. This is a small controlled check, **not** a second full-dataset result. The underlying JSON is in `results/ablation_subset_2k_seed42.json`, and the [pilot workflow](.github/workflows/pilot_ablation.yml) shows how we ran it.
+The augmentation pilot compares the same CNN with and without random horizontal/vertical flips on a smaller, fixed 2,000-patch subset (300 held-out test images). With flips, test accuracy was 98.67% and F1 was 0.9868. Without flips, accuracy was 97.00% and F1 was 0.9695. Both runs used five epochs, the same seed, and identical split assignments. This is a small controlled check, **not** a second full-dataset result. The underlying JSON is in `results/ablation_subset_2k_seed42.json`, and the [pilot workflow](.github/workflows/pilot_ablation.yml) records the exact commands.
 
 ## How the models were compared
 
-The full 40,000-image run used 28,000 training patches, 6,000 validation patches, and 6,000 test patches, stratified by label. For the CNN and MobileNetV2, we kept the epoch with the best validation F1 and then tested once. The logistic regression model was fitted on the training set, using training-set statistics only for standardization. Neural-network training used Adam, cross-entropy, batch size 64, learning rate 0.001, and five epochs.
+The full 40,000-image run used 28,000 training patches, 6,000 validation patches, and 6,000 test patches, stratified by label. For the CNN and MobileNetV2, the training script keeps the epoch with the best validation F1 and then tests once. The logistic regression model was fitted on the training set, using training-set statistics only for standardization. Neural-network training used Adam, cross-entropy, batch size 64, learning rate 0.001, and five epochs.
 
 The scripts save metrics and the list of incorrect test predictions. They also save the seed, software versions, and model settings, so the reported numbers can be checked against a rerun. No image or pretrained weights are needed to read the results and paper; you only need them to train again.
 

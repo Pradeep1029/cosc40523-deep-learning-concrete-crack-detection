@@ -20,6 +20,6 @@ The [Grad-CAM record](gradcam_gallery.json) ties each image, score, and activati
 
 ## Demo
 
-[Setup and demo instructions](../../#runnable-demo) and [checkpoint bundle](https://github.com/Pradeep1029/cosc40523-deep-learning-concrete-crack-detection/releases/tag/vectorise-demo-v1). We exercised both trained models with real held-out positive and negative patches via [local HTTP](demo_http.json) and in [Chrome](demo_browser.json). Both paths rejected a corrupt upload. [Demo screenshot](../../report/figures/demo_browser.png). The [clean-install record](clean_install.txt) covers dependency checks, the downloader, and a fresh extraction of the demo bundle. No synthetic test fixture was used for the demo or Grad-CAM evidence.
+[Setup and demo instructions](../../#runnable-demo) and [checkpoint bundle](https://github.com/Pradeep1029/cosc40523-deep-learning-concrete-crack-detection/releases/tag/vectorise-demo-v1). The upload tests exercised both trained models with real held-out positive and negative patches via [local HTTP](demo_http.json) and in [Chrome](demo_browser.json). Both paths rejected a corrupt upload. [Demo screenshot](../../report/figures/demo_browser.png). The [clean-install record](clean_install.txt) covers dependency checks, the downloader, and a fresh extraction of the demo bundle. No synthetic test fixture was used for the demo or Grad-CAM evidence.
 
 No weekly-commit or competition bonus is claimed.

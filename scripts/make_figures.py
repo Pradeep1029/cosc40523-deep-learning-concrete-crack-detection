@@ -37,8 +37,16 @@ def render(metrics_file: Path, out_dir: Path):
             fig, ax = plt.subplots(figsize=(5.3, 3.0))
             ax.plot([r["epoch"] for r in h], [r["val_f1"] for r in h], "o-", label="Val. F1")
             ax.plot([r["epoch"] for r in h], [r["val_accuracy"] for r in h], "s--", label="Val. accuracy")
-            ax.set(xlabel="Epoch", ylabel="Metric", ylim=(0, 1.05), title=f"{m['model']} validation learning")
-            ax.legend(); fig.tight_layout()
+            is_full = data.get("dataset_total_used") == 40000
+            epoch_metrics = [row[key] for row in h for key in ("val_f1", "val_accuracy")]
+            zoom = is_full and min(epoch_metrics) >= .982
+            name = {"cnn": "Small CNN", "mobilenet": "MobileNetV2"}.get(m["model"], m["model"])
+            ax.set(xlabel="Epoch", ylabel="Validation metric", xticks=[r["epoch"] for r in h],
+                   ylim=(.982, 1.001) if zoom else (0, 1.05), title=name)
+            if zoom:
+                ax.set_yticks([.985, .990, .995, 1.000])
+            ax.grid(axis="y", color=".88", linewidth=.7)
+            ax.legend(loc="lower right"); fig.tight_layout()
             fig.savefig(out_dir/f"{m['model']}_learning.pdf"); plt.close(fig)
     if data.get("dataset_total_used") == 40000 and {"cnn", "mobilenet"} <= set(names):
         fig, ax = plt.subplots(figsize=(6.6, 2.5), layout="constrained")

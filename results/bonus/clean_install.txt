@@ -1,3 +1,5 @@
+Initial demo verification, November 28, 2026
+
 Fresh Python 3.11.15 environment on Apple Silicon
 Installed torch 2.5.1, torchvision 0.20.1, and this project with its test extra from pyproject.toml.
 Declared dependencies included requests 2.34.2 and Flask 3.1.3.
@@ -10,3 +12,11 @@ This matches the original full-run provenance record.
 
 After extracting the release ZIP to a fresh folder, the local app loaded both checkpoints
 and correctly classified both included sample patches with each model.
+
+Submission recheck, November 30, 2026
+
+Installed vectorise-concrete-crack-detection 0.2.1 in a fresh Python 3.11.15
+environment. The package names Jayapradeep Jayaraman Srinivas as the author.
+pip check found no broken requirements. All 18 repository tests passed.
+The local app loaded the published checkpoints and both models returned the
+expected class for each of the two release sample patches.

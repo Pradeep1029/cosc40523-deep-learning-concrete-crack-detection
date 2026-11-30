@@ -49,3 +49,33 @@ def test_small_pilot_is_separate_and_identically_split():
     f1 = pilot["conditions"]["with_flips"]["test"]["f1"]
     no_f1 = pilot["conditions"]["without_flips"]["test"]["f1"]
     assert pilot["test_f1_difference_flips_minus_no_flips"] == approx(f1 - no_f1)
+
+
+def test_submission_tables_match_the_saved_benchmark():
+    data = load("full40k_seed42_metrics.json")["models"]
+    report = (ROOT / "report" / "final_report.tex").read_text(encoding="utf-8")
+    report_table = report.split(r"\label{tab:main}", 1)[1].split(r"\end{table}", 1)[0]
+    report_errors = report.split(r"\label{tab:errors}", 1)[1].split(r"\end{table}", 1)[0]
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    names = {
+        "logistic": ("Logistic reg.", "Logistic regression"),
+        "cnn": ("Scratch CNN", "Small CNN"),
+        "mobilenet": ("MobileNetV2", "MobileNetV2"),
+    }
+    for model in data:
+        paper_name, readme_name = names[model["model"]]
+        metrics = model["test_metrics"]
+        score_keys = ("accuracy", "precision", "recall", "f1")
+        expected_scores = [f"{metrics[key]:.4f}".removeprefix("0") for key in score_keys]
+
+        def cells(table):
+            row = next(line for line in table.splitlines() if line.startswith(paper_name + " &"))
+            return [part.strip().removeprefix(r"\textbf{").removesuffix("}")
+                    for part in row.removesuffix(r"\\").split("&")[1:]]
+
+        assert cells(report_table) == expected_scores
+        (tn, fp), (fn, tp) = metrics["confusion_matrix"]
+        assert cells(report_errors) == list(map(str, (tn, fp, fn, tp, fp + fn)))
+        readme_row = " | ".join([readme_name, *(f"{metrics[key]:.2%}" for key in score_keys[:3]),
+                                 f"{metrics['f1']:.4f}", str(fp), str(fn)])
+        assert f"| {readme_row} |" in readme
