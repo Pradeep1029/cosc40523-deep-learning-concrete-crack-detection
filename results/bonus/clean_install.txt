@@ -1,22 +1,23 @@
-Initial demo verification, November 28, 2026
+Clean install and demo verification
 
-Fresh Python 3.11.15 environment on Apple Silicon
-Installed torch 2.5.1, torchvision 0.20.1, and this project with its test extra from pyproject.toml.
-Declared dependencies included requests 2.34.2 and Flask 3.1.3.
+November 28, 2026
+I set up a fresh Python 3.11.15 environment on Apple Silicon, installed torch
+2.5.1 and torchvision 0.20.1, and installed the project with its test extra
+from pyproject.toml. The dependencies included requests 2.34.2 and Flask 3.1.3.
 
 pip check: No broken requirements found.
 pytest: 17 passed.
-The downloader CLI ran against the public Kaggle mirror and unpacked 20,000 images per class.
+
+The downloader unpacked 20,000 images per class from the public Kaggle mirror.
 Archive SHA-256: bd9fdd488ac8cb06576a403dcb924d07949a2289a89a99a84f652355314340cb
-This matches the original full-run provenance record.
+The hash matched the original full-run record.
 
-After extracting the release ZIP to a fresh folder, the local app loaded both checkpoints
-and correctly classified both included sample patches with each model.
+I extracted the release ZIP into a new folder and started the app. Both
+checkpoints loaded. Each model gave the expected label for both sample patches.
 
-Submission recheck, November 30, 2026
-
-Installed vectorise-concrete-crack-detection 0.2.1 in a fresh Python 3.11.15
-environment. The package names Jayapradeep Jayaraman Srinivas as the author.
-pip check found no broken requirements. All 18 repository tests passed.
-The local app loaded the published checkpoints and both models returned the
-expected class for each of the two release sample patches.
+November 30, 2026
+I installed vectorise-concrete-crack-detection 0.2.1 in another fresh Python
+3.11.15 environment. The package listed Jayapradeep Jayaraman Srinivas as author.
+pip check found no broken requirements and all 18 repository tests passed.
+I loaded the published checkpoints again. Both models returned the expected
+label for both samples from the release.
