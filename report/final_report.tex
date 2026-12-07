@@ -23,51 +23,51 @@ Fort Worth, Texas, USA\\COSC 50523 Deep Learning, Fall 2026 (Vectorise)}}
 \begin{document}
 \maketitle
 \begin{abstract}
-This study compares three ways to recognize cracks in photographs of concrete: logistic regression using small grayscale images, a convolutional neural network (CNN) trained from scratch, and a pretrained MobileNetV2 with a new classification head. All three used the same stratified split of 40,000 labeled image patches: 28,000 for training, 6,000 for validation, and 6,000 for testing. On the test set, logistic regression reached 90.50\% accuracy, the CNN reached 99.73\%, and MobileNetV2 reached 99.90\%. The respective F1-scores were 0.9012, 0.9973, and 0.9990. A separate 2,000-patch CNN pilot gave test F1 of 0.9868 with flip augmentation and 0.9695 without it. MobileNetV2 made six false-positive predictions and no false-negative predictions on this particular test set. These high scores need care in interpretation. The patches were cut from 458 larger photographs, and the available data did not include trustworthy source-photo IDs for separating related patches across splits. The results therefore measure classification of held-out patches, not performance on unseen buildings. The public repository includes the code, split assignments, experiment settings, and error lists needed to repeat the comparison.
+I compared three classifiers for detecting cracks in photographs of concrete. Logistic regression used small grayscale images, a convolutional neural network (CNN) learned from scratch, and a pretrained MobileNetV2 used a new classification head. All three used the same stratified split of 40,000 labeled patches, with 28,000 for training, 6,000 for validation, and 6,000 for testing. Test accuracy was 90.50\% for logistic regression, 99.73\% for the CNN, and 99.90\% for MobileNetV2. Their F1-scores were 0.9012, 0.9973, and 0.9990, respectively. In a separate 2,000-patch CNN pilot, test F1 rose from 0.9695 to 0.9868 when I added random flips. MobileNetV2 falsely flagged six patches and missed none of the 3,000 cracked test patches in the full run. That result has a limit. The dataset came from 458 larger photographs without verified source-photo IDs, so crops from the same photograph may have landed in different splits. The scores measure performance on held-out crops, not on buildings the models have never seen. The repository contains the code, data splits, settings, and error lists needed to repeat the comparison.
 \end{abstract}
 \begin{IEEEkeywords}
 concrete cracks, image classification, CNN, MobileNetV2, transfer learning
 \end{IEEEkeywords}
 \section{Introduction}
-A crack in a concrete surface can be easy to see in one photograph and difficult to distinguish from an edge, stain, or shadow in another. The task here is to decide whether a concrete patch contains a crack. The models predict one label for the whole patch, without tracing the crack or assessing its severity.
+A dark line in a concrete photo could be a crack, a seam, or a shadow. In this project, I asked a narrower question than an inspector would ask. Given one small crop of concrete, does it contain a crack? The models give one label for the patch. They do not trace the crack or estimate its severity.
 
-The three classifiers differ in how they represent an image. Logistic regression has no convolutional filters; it sees a fixed, small set of pixel values. The scratch CNN learns its filters only from the concrete images. MobileNetV2 starts with features learned on ImageNet and trains a new output layer for this task. All three models were fitted on the same training partition, so the baseline comes from this experiment rather than a published score.
+The three classifiers look at the same patches in different ways. Logistic regression sees a small grid of grayscale values and has no convolutional filters. The scratch CNN learns its filters from the concrete images. MobileNetV2 starts with features learned on ImageNet and trains a new output layer for this task. I trained all three on the same partition so the baseline would be directly comparable.
 
-The question was not just which score was largest. The comparison also asks how many cracks each model misses and how long each takes to train. All three models were tested on the same 6,000 patches, with cracked concrete treated as the positive class. In a practical screening setting, a missed crack and an unnecessary alert are not interchangeable. The evaluation reports both error counts alongside accuracy. The chosen dataset provides only image-level class labels, so it cannot directly evaluate crack localization.
+I wanted to know which model missed fewer cracks and how much extra training time it took. I tested all three on the same 6,000 patches and treated crack as the positive class. Accuracy alone cannot tell a missed crack from an unnecessary alert, so I counted both. The dataset labels whole images and does not mark which pixels belong to a crack, so I did not evaluate localization.
 
 \section{Related Work}
-Zhang \emph{et al.} studied road-crack detection using a deep convolutional network \cite{zhang2016}. \c{C}. F. \"Ozgenel and G\"onen\c{c} Sorgu\c{c} compared pretrained networks for crack detection on buildings \cite{ozgenel2018paper}. Their work motivates both the image-classification task and the choice of a pretrained network. MobileNetV2 was designed around inverted residuals and linear bottlenecks, offering a relatively efficient feature extractor \cite{sandler2018}.
+Zhang \emph{et al.} used a deep convolutional network to detect road cracks \cite{zhang2016}. \c{C}. F. \"Ozgenel and G\"onen\c{c} Sorgu\c{c} compared pretrained networks for crack detection on buildings \cite{ozgenel2018paper}. That work motivated the transfer-learning comparison here. I used MobileNetV2, which was designed as an efficient feature extractor around inverted residuals and linear bottlenecks \cite{sandler2018}.
 
-These papers provide context, but their accuracy figures are not directly comparable to these results unless the datasets and evaluation splits match. The three implementations here use one shared protocol. The baseline uses grayscale pixels without handcrafted texture features. This makes it easier to see how much is gained by using learned spatial features at all.
+Those studies motivate the methods, but their scores are not directly comparable without the same data and splits. I ran all three models under one evaluation protocol. I gave the baseline grayscale pixels without handcrafted texture features so that it would provide a simple point of comparison for the two convolutional models.
 
 % Data and models.
 \section{Dataset}
 \subsection{Dataset and labels}
-The dataset is \emph{Concrete Crack Images for Classification} by \"Ozgenel, hosted on Mendeley Data \cite{ozgenel2018data}. It has 40,000 color patches of size $227\times227$: 20,000 in the \texttt{Positive} folder and 20,000 in \texttt{Negative}. The patches originate from 458 larger photographs of concrete surfaces on the Middle East Technical University campus. The images are labeled for crack presence only; they do not contain crack outlines, widths, or severity scores.
+I used \emph{Concrete Crack Images for Classification}, released by \"Ozgenel on Mendeley Data \cite{ozgenel2018data}. It contains 40,000 color crops of size $227\times227$, split evenly between \texttt{Positive} and \texttt{Negative}. The crops come from 458 photographs of concrete on the Middle East Technical University campus. Each crop has a crack or no-crack label, with no outline, width, or severity rating.
 
-The experiment downloaded the images through a public Kaggle mirror of the Mendeley release, then checked that every image opened correctly and had the expected dimensions. All 40,000 passed. The experiment records include the download URL and archive SHA-256. The Git repository tracks neither the original image collection nor trained weights. The mirror is a way to retrieve the same public image collection, not a new dataset or another team's train/test split. The training script forms its own splits after checking the two class folders. It also stops if the class counts differ from 20,000 each. This protects against accidentally training on a partial download or a differently prepared sample.
+I downloaded the collection from a public Kaggle mirror of the Mendeley release. The image scan confirmed that every file opened and all 40,000 had the stated dimensions. The downloader records the URL and SHA-256 of the archive so the copy can be checked later. The downloader requires exactly 20,000 images in each class. The training program then builds its own partitions from the downloaded images rather than using a split supplied by the mirror. Neither the archive nor any model weights are stored in Git.
 
 \subsection{Split and data leakage}
-The stratified image-level split used seed 42: 70\% training, 15\% validation, and 15\% testing. This gave 14,000 positive and 14,000 negative training patches, then 3,000 of each label in both validation and test. No patch file appears in more than one set. The exact assignments were saved in \texttt{splits.csv}. Because the splits were stratified, the test accuracy is easy to interpret: on 6,000 examples with equal numbers of positives and negatives, each incorrect classification changes accuracy by about 0.017 percentage points. Recording the filenames matters as much as recording the seed: it lets somebody check that the models were evaluated on the same examples.
+I split the patches by label with seed 42 and assigned 70\% to training, 15\% to validation, and 15\% to testing. Training had 14,000 examples of each class. Validation and test each had 3,000 of each class. No file appears in more than one set. Each test error therefore reduces accuracy by about 0.017 percentage points. I saved the actual assignments in \texttt{splits.csv} so the experiment can be checked by filename instead of relying on the seed alone.
 
-There is an important weakness: patches taken from the same large photograph may look alike. Without a verified mapping back to the parent photographs, the split could not keep all crops from each photograph together. This is a limitation of the reported experiment, not something fixed by choosing a different random seed. The code accepts a verified photograph-group CSV for a stricter evaluation if such a mapping is obtained.
+Different crops from the same photograph may still look alike. Without a verified mapping back to the parent photos, I could not keep those crops together in one partition. Changing the seed would not solve that problem. The code can group by photograph if a complete, verified mapping becomes available.
 
 \section{Methodology}
 \subsection{Preprocessing}
-The logistic baseline converts each image to grayscale, resizes it to $16\times16$, and flattens it into 256 features. It scales pixels to $[0,1]$ and fits a \texttt{StandardScaler} on training data only. The CNN used $128\times128$ RGB inputs normalized to mean and standard deviation 0.5. MobileNetV2 used $224\times224$ RGB inputs and ImageNet normalization. Horizontal and vertical flips were applied at random during neural-network training; neither validation nor test images were augmented.
+For logistic regression, I resized each image to $16\times16$ grayscale and flattened it to 256 values. I scaled the values to $[0,1]$ and fitted the \texttt{StandardScaler} on training data only. The CNN used $128\times128$ RGB images with mean and standard deviation both set to 0.5 per channel. MobileNetV2 used $224\times224$ RGB images and ImageNet normalization. For neural-network training, I applied random horizontal and vertical flips. Validation and test preprocessing did not include flips.
 
 \subsection{Three classifiers}
-The logistic model used scikit-learn \texttt{LogisticRegression} with a maximum of 1,000 iterations. It is a deliberately weak baseline: it has no learned spatial filters, and downsizing removes much of the fine texture.
+The baseline used scikit-learn's \texttt{LogisticRegression} with at most 1,000 iterations. It fits 256 weights and one intercept. The sigmoid turns the weighted sum into a crack score. There are no spatial filters, and the $16\times16$ resize discards fine detail.
 
-The scratch CNN had three $3\times3$ convolutional layers with 32, 64, and 128 output channels. Each convolution was followed by batch normalization and ReLU; the first two blocks also used max pooling. Global average pooling and a two-output linear layer produced the final class scores.
+I built the scratch CNN in PyTorch with three $3\times3$ convolutions that produce 32, 64, and 128 channels. Batch normalization and ReLU follow each convolution. The first two blocks also use max pooling. Global average pooling reduces each final channel to a single value, and a linear layer turns those 128 values into two class scores. All 93,954 parameters were trainable.
 
-MobileNetV2 starts with ImageNet-1K V1 weights. The feature extractor stays frozen and in evaluation mode while a new two-output classification head trains. This matters because batch-normalization statistics otherwise continue changing even when its parameters do not receive gradients.
+I loaded torchvision's MobileNetV2 with its ImageNet-1K V1 weights and replaced the final linear layer with a two-output layer. V1 refers to the weights, not the model architecture. I kept the feature extractor frozen and in evaluation mode so its batch-normalization statistics stayed fixed. Only 2,562 of the model's 2,226,434 parameters were trainable.
 
-Both neural models used Adam, cross-entropy loss, learning rate $10^{-3}$, batch size 64, and five epochs. The training script measured validation F1 after each epoch and restored the best epoch before evaluating the held-out test set. Both neural models used the same training objective:
+I trained both networks for five epochs with Adam, cross-entropy, a learning rate of $10^{-3}$, and batches of 64. After each epoch, the program measured validation F1. It restored the weights from the best validation epoch before testing. The two networks used the same loss:
 \begin{equation}
 \mathcal L=-\frac{1}{N}\sum_{i=1}^N\log\frac{\exp(z_{i,y_i})}{\exp(z_{i,0})+\exp(z_{i,1})},
 \end{equation}
-where $z_{i,c}$ is the network output for class $c$. The binary label is zero for a non-cracked patch and one for a cracked patch. No class weighting was used because the dataset and its splits were balanced.
+where $z_{i,c}$ is the raw score, or logit, for class $c$ on patch $i$. The labels are zero for no crack and one for crack. Evaluation chooses the larger of the two logits. I did not weight the classes because the splits were balanced.
 
 \begin{table}[!t]
 \centering
@@ -90,20 +90,20 @@ Test preprocessing & Deterministic, no augmentation \\
 
 
 \subsection{Checks before comparing models}
-The training script stops if it cannot read an image. The completed scan found 40,000 readable images, all $227\times227$, with 20,000 examples in each class. The three model jobs also produced matching hashes for their split files. In other words, the reported differences were not caused by one model receiving a smaller subset or a different random test set.
+The full scan found 40,000 readable $227\times227$ images, with 20,000 in each class. A failed read would have stopped training. After the three fits, I compared their split-file hashes. They matched, so none of the models saw a different test set or a smaller training subset.
 
-The software tests cover the split logic, the requirement for complete original-photo group mappings, the CNN output shape, preprocessing dimensions, computed metrics, and an end-to-end logistic run on generated images. These software checks verify the pipeline. Recognition performance comes from the predictions on real held-out patches.
+The automated tests cover the split logic, source-photo grouping, preprocessing dimensions, the CNN output shape, and metric calculations. An end-to-end logistic test uses generated images to check that the pipeline runs. The recognition scores in this paper come from real test patches, not those generated fixtures.
 
 % Measured main benchmark.
 \section{Experiments and Results}
 \subsection{Evaluation protocol}
-Training ran on Linux with Python 3.11 and CPU-only PyTorch 2.5.1. Python, NumPy, and PyTorch all used seed 42. All runs used identical saved image assignments. The primary experiment used every image; the smaller augmentation pilot discussed below is separate. The jobs ran independently because the three models have very different memory and processing needs. Each job wrote out its own split file, and the final combination step checked that the split checksums matched. That check confirmed that each reported score came from the same test images.
+I ran the full fits separately on Linux with Python 3.11 and CPU-only PyTorch 2.5.1. Python, NumPy, and PyTorch all used seed 42. Each job wrote its own split file, and the merge step accepted the results only after verifying that the split checksums matched. The main comparison uses every patch. The smaller flip experiment in the next section has its own split and is reported separately.
 
-The comparison reports accuracy, precision, recall, and F1 with crack as the positive label. A false positive (FP) means an intact patch was flagged as cracked. A false negative (FN) means a cracked patch was missed. Precision measures how often positive predictions were correct; recall measures how many real cracks were found. F1 combines those two measures. The two classes are balanced here, but the distinction between FP and FN still matters. Precision and recall are defined by $TP/(TP+FP)$ and $TP/(TP+FN)$, respectively, and $F_1=2PR/(P+R)$. A model that identifies most cracks but raises too many false alarms may be inconvenient in a real inspection workflow. A model that misses cracks presents a different risk. The experiment does not assign a monetary or safety cost to either error.
+I report accuracy, precision, recall, and F1, with crack as the positive label. A false positive (FP) flags an intact patch. A false negative (FN) misses a cracked one. Precision $P=TP/(TP+FP)$ measures how often a crack alert is right. Recall $R=TP/(TP+FN)$ measures how many actual cracks the model finds. The F1-score, $F_1=2PR/(P+R)$, balances the two. In an inspection workflow, a false alarm sends an intact patch to a reviewer, while a missed crack may go unreviewed. This experiment counts those errors separately without assigning a cost to either.
 
 \begin{table}[!t]
 \centering
-\caption{Full 40,000-patch experiment: 6,000-image test set}
+\caption{Full 40,000-patch experiment on the 6,000-image test set}
 \label{tab:main}
 \footnotesize
 \begin{tabular}{lrrrr}
@@ -134,13 +134,13 @@ MobileNetV2 & 2994 & 6 & 0 & 3000 & 6 \\
 \end{table}
 
 \subsection{What the results show}
-The simple baseline was substantially worse than either image network. Its 570 incorrect test predictions included 400 missed cracks. The CNN reduced the error count to 16; MobileNetV2 made six errors. Under this test split, the pretrained model reached 100\% recall: it found all 3,000 cracked test patches. It still incorrectly marked six non-cracked patches as positive.
+Logistic regression made 570 errors, including 400 missed cracks. The scratch CNN made 16 errors, and MobileNetV2 made six. MobileNetV2 detected all 3,000 labeled cracks in this test split, so its recall was 100\%. Its six errors were false alarms.
 
-The difference between the two neural models is small in absolute terms: MobileNetV2 made ten fewer mistakes out of 6,000 images, a 0.17 percentage-point gain in F1. A single patch-level split does not support a strong claim that this advantage would persist on photographs taken elsewhere. The comparison also changes input size and representation together, so it does not isolate architecture as the sole cause of the differences.
+The gap between the two networks was ten mistakes in 6,000 test patches, or about 0.17 percentage points in F1. That is the size of the advantage on this split. I cannot tell from these runs whether it would hold on photographs from another site, or how much of it comes from architecture, input resolution, or pretraining.
 
 
 \subsection{Checking paired mistakes}
-Predictions on the same images make it possible to compare individual mistakes. The CNN and MobileNetV2 both missed the correct label on only one test patch. Fifteen patches were incorrect under the CNN but correct under MobileNetV2, while five went the other way. The two neural models agreed on the correct label for the remaining 5,979 patches. This is more informative than comparing two isolated percentages: the stronger model did not simply correct every CNN mistake.
+The two networks were wrong on the same patch only once. MobileNetV2 got 15 patches right that the scratch CNN missed or falsely flagged. The scratch CNN got five right that MobileNetV2 got wrong. Both correctly classified the other 5,979 patches. MobileNetV2 made fewer errors overall, but it did not fix every CNN error.
 
 \begin{table}[!t]
 \centering
@@ -159,78 +159,78 @@ Both wrong & 1 \\
 \end{tabular}
 \end{table}
 
-There is no significance test that treats the 6,000 patches as independent, because multiple patches can share a parent photograph. A formal paired test that ignores that correlation could make the gap look more certain than it is. The raw disagreement counts and full error lists are therefore the safer evidence for this particular data split.
+I did not run a significance test that assumes all 6,000 test patches are independent. Crops from the same photo can share texture and lighting. Treating them as unrelated could make the difference look more certain than it is. Table~\ref{tab:paired} gives the observed disagreement counts, and the repository lists the exact errors.
 
-On the validation split, the logistic baseline had F1 of 0.8911, the scratch CNN 0.9957, and MobileNetV2 0.9990. All three test scores were slightly higher than their respective validation scores. That difference is not evidence that the models improved after selection; it reflects ordinary differences between two fixed sets of patches.
+Validation F1 was 0.8911 for logistic regression, 0.9957 for the scratch CNN, and 0.9990 for MobileNetV2. The unrounded test scores were slightly higher than their validation scores. That is a difference between two sets of images, not an improvement made after model selection.
 
-The selected epoch was five for both neural models. Their recorded fit times were 3,531 seconds for the CNN and 5,196 seconds for MobileNetV2 on CPU; the logistic pipeline took 17 seconds. These are timings for the recorded environment, not a controlled cross-hardware speed benchmark. The MobileNetV2 backbone was frozen, but it still had to run a forward pass for each training image; that helps explain why a trainable classification head did not make the full model particularly fast on CPU. The experiment did not measure model size, deployment memory, or inference latency, so this study cannot recommend an edge device based on these fit times alone.
+Both networks reached their highest validation F1 at epoch five. The scratch CNN took 3,531 seconds to fit and MobileNetV2 took 5,196 seconds on CPU. The logistic pipeline took 17 seconds. Freezing MobileNetV2 avoids training its feature extractor, but the extractor still processes every input. These are timings from the recorded runs. I did not test inference time, deployment memory, or hardware for field use.
 
 \begin{figure}[!t]
 \centering
-\includegraphics[width=.93\columnwidth]{figures/mobilenet_learning.pdf}
-\caption{MobileNetV2 validation curves from the full-dataset run. The vertical axis is zoomed in. Epoch five had the highest validation F1.}
+\includegraphics[width=.93\columnwidth]{figures/mobilenet_learning.png}
+\caption{MobileNetV2 validation accuracy and F1 from the original run. The vertical axis is zoomed in. Validation F1 peaked at epoch five.}
 \label{fig:mobilecurve}
 \end{figure}
 
 \begin{figure}[!t]
 \centering
-\includegraphics[width=.93\columnwidth]{figures/cnn_learning.pdf}
-\caption{CNN validation accuracy and F1 from the full-dataset run. The vertical axis is zoomed in. Epoch five had the highest validation F1.}
+\includegraphics[width=.93\columnwidth]{figures/cnn_learning.png}
+\caption{Scratch CNN validation accuracy and F1 from the original run. The vertical axis is zoomed in. Validation F1 peaked at epoch five.}
 \label{fig:learn}
 \end{figure}
 
 % Controlled experiment and example failures.
 \section{Controlled Check and Error Review}
 \subsection{Does flipping the training images matter?}
-A separate experiment isolated the effect of flipping the training images without changing the CNN architecture. It sampled 1,000 images per class with seed 42 and used the same train, validation, and test assignments for both runs. Both CNNs used five epochs, the same optimizer, batch size, and seed. One run randomly flipped training images horizontally and vertically; the other did not. Neither run augmented validation or test data. Matching split-file hashes confirmed that both models saw the same partitions.
+To see what the flips contributed, I compared the same CNN with and without them. I sampled 1,000 images per class using seed 42 and kept the optimizer, five epochs, batch size, and split fixed. One run flipped training patches horizontally and vertically at random. The other did not. Neither augmented the validation or test patches. The saved split hashes matched.
 
 \AblationTable
 \AblationSummary
 
-This is a \emph{pilot} on 2,000 patches, not a second 40,000-image experiment. Its small test set and single random seed mean that modest differences should not be treated as conclusive. Its purpose is to check one training choice under matched conditions. It also helps separate two claims: the main experiment shows which complete model settings worked better, while the pilot changes only the flip setting within one architecture. A difference observed on 300 pilot test patches may be informative, but it is much less stable than an independent full-dataset study.
+Flips reduced false negatives from seven to one on the 300 pilot test patches. False positives rose from two to three. The pilot used 2,000 patches in total. It checks one training choice at one seed. It does not support a claim that flips improve performance by the same amount on the full dataset. The main experiment compares three complete model setups. The pilot changes one setting within the scratch CNN, so it answers a narrower question.
 
+\twocolumn[{%
+\begin{center}
+\includegraphics[width=.68\textwidth]{figures/error_examples.png}
+\par\smallskip
+\refstepcounter{figure}\label{fig:examples}
+\small\textbf{Fig.~\thefigure.} Test-set mistakes sampled with seed 42 (up to two per model and error type). FP means false alarm and FN means missed crack. Dataset images by \"Ozgenel~\cite{ozgenel2018data}, CC BY 4.0.\par
+\end{center}
+\vspace{.7em}
+}]
 \subsection{Looking at actual mistakes}
-Every model saved the paths and labels of its wrong test predictions. The gallery uses a fixed random seed to select error examples. Fig.~\ref{fig:examples} displays samples from the original test images, not reconstructed or generated images. In MobileNetV2's row, the empty false-negative positions mean there were no false negatives in its test predictions. The images can suggest plausible ambiguities, but they do not support an exact count of causes such as shadows or stains without independent annotation. In the examples shown, the logistic model misses patches with visible branching or edge-adjacent dark lines. Several CNN errors contain thin, crack-like lines even though the dataset labels those patches negative. A binary label cannot distinguish a surface joint, a mark, and a labeling ambiguity. Importantly, the diagonal-line patch 	exttt{Negative/15518.jpg} was a false positive for both the scratch CNN and MobileNetV2. That shared case is more revealing than a generic claim that one model is simply better at recognizing every kind of crack.
+I saved the filenames and labels of every wrong prediction. Fig.~\ref{fig:examples} shows a seed-42 sample of the original test patches. MobileNetV2's false-negative slots are empty because it had no misses on this split. Some cracks that logistic regression missed have branches or run close to an edge. Some negatively labeled patches that the CNN flagged contain thin dark lines. The clearest comparison is \texttt{Negative/15518.jpg}. Both networks flagged its diagonal line, although the dataset labels that patch as intact. The picture does not tell us whether it is a joint, a surface mark, or a label an inspector would dispute.
 
-\IfFileExists{figures/error_examples.pdf}{%
-\begin{figure}[!t]
-\centering
-\includegraphics[width=\columnwidth]{figures/error_examples.pdf}
-\caption{Randomly selected test-set mistakes for each classifier (two per error type when available; seed 42). FP: a negative patch predicted positive; FN: a positive patch predicted negative. Images: \"Ozgenel \cite{ozgenel2018data}, CC BY 4.0.}
-\label{fig:examples}
-\end{figure}
-}{%
-\begin{figure}[!t]\centering\fbox{\parbox{.85\columnwidth}{The saved error CSVs identify real test examples; the gallery can be rebuilt from the original images with \texttt{scripts/error\_gallery.py}.}}\caption{Error samples are generated from recorded predictions.}\label{fig:examples}\end{figure}
-}
-
-The false-negative count is especially relevant if the model is used to flag photographs for someone to inspect. Missing a crack is not the same consequence as sending a normal patch for review. The two error counts show differences that a single accuracy value hides. The logistic model's much larger number of missed cracks is consistent with information being lost when the image is reduced to a 16-by-16 grayscale grid. That is a plausible explanation, not a causal conclusion from the examples alone. For the two CNN-based models, the remaining mistakes are few enough that looking at them individually is more useful than computing broad failure categories without additional ground-truth annotations.
+The gallery helps explain what accuracy hides. A missed crack and an extra patch sent for review have different consequences. Logistic regression's missed cracks are consistent with the loss of detail at $16\times16$, but this comparison did not test the cause. I inspected the neural-network mistakes individually rather than assigning them to categories such as shadows or stains that the dataset does not annotate.
 
 % Discussion and reproducibility.
 \section{Discussion}
 \subsection{Interpreting the model comparison}
-For this dataset and split, the convolutional models were far more accurate than a classifier using only 256 grayscale pixels. This is consistent with their ability to use local image patterns rather than a fixed-position intensity vector. The comparison cannot isolate one reason for that gain: the CNN and MobileNetV2 also use larger input images, and MobileNetV2 has an additional ImageNet pretraining advantage.
+For these patches, I gained much more by switching from grayscale logistic regression to a convolutional model than by switching from the scratch CNN to MobileNetV2. The networks can pick up local patterns that a vector of 256 grayscale values does not capture well. They also had larger inputs, and only MobileNetV2 started with ImageNet features. The comparison does not separate those effects.
 
-MobileNetV2's perfect recall on the 3,000 positive test patches is encouraging for this particular benchmark. It is not evidence of zero miss rate on new infrastructure. The difference between the CNN and MobileNetV2 is only ten patches, and no independent source-photo test has been performed. Since the 6,000 test patches are not guaranteed independent at the photograph level, a conventional confidence interval based on 6,000 independent observations would make the result seem more certain than the sampling design justifies. The complete counts describe the difference on this split without understating that uncertainty.
+MobileNetV2's 3,000 correct crack detections are useful evidence for this benchmark. They do not establish a zero miss rate on real structures. Its ten-error advantage over the scratch CNN is small compared with the uncertainty about source-photo overlap. A confidence interval that treats all 6,000 crops as independent would not account for that uncertainty.
 
 \subsection{Limits that affect the conclusion}
-The largest uncertainty is the source of the patches. A random split separates files, not necessarily the 458 parent photographs. Similarity between crops from the same photograph could make all three scores optimistic. The main comparison also uses only one random seed, one source dataset, and one configuration per model. The test images come from a limited set of buildings and do not represent all concrete surfaces, lighting conditions, cameras, or defects.
+The main limitation is how the test set was formed. It separates files, not necessarily the 458 original photos. Similar crops in training and testing could make all three scores optimistic. I also used one dataset, one seed, and one configuration of each model. The source photos do not represent the full range of concrete finishes, lighting, cameras, and defects encountered outside the dataset.
 
-These models classify whole patches. They cannot show the location, extent, width, or severity of a crack, and the experiment does not establish field performance, throughput on a handheld device, or the cost of missed inspections. It would be misleading to claim inspection readiness from patch accuracy alone. The comparison also gave different input resolutions to the models: 16, 128, and 224 pixels, respectively. MobileNetV2 benefited from pretraining on a separate large dataset; the scratch CNN did not. Those are valid practical choices, but the reported difference combines input resolution, training history, and architecture. This is a model-selection comparison, not an experiment that isolates just one of these factors.
+Each model classifies a patch. None measures crack location, length, width, or severity. I did not measure throughput on a handheld device or the cost of missing a crack. The comparison also uses different input sizes of 16, 128, and 224 pixels, respectively. These are practical settings for the models, not a controlled architecture comparison. In particular, the 99.90\% patch accuracy does not show that MobileNetV2 can replace a human inspection.
 
+% Keep the reproduction notes and conclusion on the fifth main page.
+\clearpage
 \subsection{Reproducibility}
-The public repository contains the training program, dataset downloader, Python dependencies, tests, and exact experiment commands. The output includes the seed, data counts, software versions, per-model settings, validation histories, epoch choice, metrics, confusion matrices, and lists of mistaken image paths. The repository also preserves the archive's SHA-256 and the exact train, validation, and test assignments. The project keeps the images and model checkpoints out of version control. All three models can be retrained using the same commands, although training time and low-level numerical behavior may differ across machines.
+I saved the training code, dataset downloader, setup instructions, and exact run commands in the \href{https://github.com/Pradeep1029/cosc40523-deep-learning-concrete-crack-detection}{public repository}. The records include the seed, software versions, model settings, epoch histories, selected epochs, confusion matrices, and misclassified file paths. The dataset archive hash and split assignments make it possible to verify the inputs. Dataset images and checkpoint files are not stored in Git. Runtime and numerical results can vary slightly with hardware and software versions.
 
-A complete reproduction of the primary experiment should use the same 40,000-image release, not a development subset or the results from a different paper. The split files in the repository also allow another student to check which examples were evaluated. The short augmentation pilot is labeled separately to avoid mixing its scores with the full-data table.
+To repeat the main experiment, use the original 40,000-image release and confirm the split against the saved manifest. To rebuild the learning curves without retraining, run the plotting script on the saved full-run metrics. The report uses images rendered directly from that output. The 2,000-patch flip pilot is not a substitute for the full run. The separate 2,000-patch fits in the appendix saved checkpoints for Grad-CAM and the demo, and their scores are reported apart from the pilot and the main benchmark.
 
 \newpage
-\subsection{Conclusion and follow-up}
-A genuinely new-photo test would first identify which patches came from each original photograph. Each whole photograph would belong to one partition. After checking the resulting class counts, the three models could be refit using only the training photographs. That would answer a different and more useful question: can the learned features handle a new concrete surface instead of a new crop of a familiar one? The group-splitting option is already implemented, but using it with guessed IDs would create false confidence rather than prevent leakage.
+\subsection{Conclusion and Future Improvements}
+The first improvement I would make is to test on whole photographs that were not used in training. With a verified crop-to-photo mapping, each parent photo would go into only one partition. After checking that those partitions have enough examples of each class, I would retrain the models and evaluate them on the held-out photographs. This would test new surfaces instead of just new crops. The group-splitting option already exists, but it needs verified IDs.
 
-An external test needs examples from outside the source campus, including photographs with different lighting, surface roughness, stains, repair marks, and cameras. Those conditions are not directly measured by the current benchmark. A small manually reviewed collection of independent photos would be a better test of deployment usefulness than another decimal place of accuracy on the same patch dataset. The 99.90\% patch result does not show that the model can inspect bridges or buildings without people.
+I would also collect photographs outside the source campus, including surfaces with different lighting, roughness, stains, repair marks, and camera quality. A small independent set with labels reviewed by a person would answer more about field use than another decimal place of accuracy on the current data.
 
-For that follow-up, report recall and false alarms on independent photographs and check whether the model scores are calibrated. More architectures on the current patch split would not resolve either question.
+I would use validation photographs to choose a decision threshold, then count missed cracks and false alarms on independent test photographs. I would also check whether the scores reflect the observed frequency of correct predictions.
 
-The three-model comparison used all 40,000 patches. Logistic regression reached 0.9012 test F1, the scratch CNN 0.9973, and pretrained MobileNetV2 0.9990. Those figures answer the original question on held-out patches. Their limitations, especially possible overlap in parent photographs, are part of the result.
+The three-model comparison used all 40,000 patches. Logistic regression reached 0.9012 test F1, the scratch CNN 0.9973, and MobileNetV2 0.9990. On this split, the biggest gain came from using a convolutional model. Testing on independent photographs is needed before drawing a conclusion about new buildings.
 
 % References start outside the five-page main-content limit.
 \clearpage
