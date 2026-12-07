@@ -3,13 +3,6 @@
 \subsection{Experiment tracking (1.25\%)}
 I saved the configuration, epoch-by-epoch loss and validation F1, selected epochs, fit times, and test confusion matrices for the original 40,000-patch run. The records identify the shared split (28,000 training, 6,000 validation, and 6,000 test, seed 42) and the environment (Python 3.11.18 and PyTorch 2.5.1 on CPU). Both networks trained for five epochs with batches of 64, Adam at $10^{-3}$, and random flips on training images only. The exact split, prediction-error CSVs, and dataset archive hash are saved alongside the metrics.
 
-\begin{center}
-\includegraphics[width=.74\textwidth]{figures/full_validation_f1.png}
-\par\smallskip
-\refstepcounter{figure}\label{fig:bonus-tracking}
-\small\textbf{Fig.~\thefigure.} Validation F1 from the full run, rendered from the saved records by the project plotting script. The vertical axis is zoomed in. Both models peaked at epoch five.\par
-\end{center}
-
 \noindent\textbf{Run records.}
 All three fits in
 \href{https://github.com/Pradeep1029/cosc40523-deep-learning-concrete-crack-detection/actions/runs/42942923951}{run 42942923951}
@@ -19,22 +12,12 @@ The separate 2,000-patch pilot held its split fixed and recorded test F1 of 0.98
 \href{https://github.com/Pradeep1029/cosc40523-deep-learning-concrete-crack-detection/actions/runs/44007398099}{run 44007398099}
 before its final Git save failed. The metrics, settings, and log excerpts are in \texttt{results/} and \texttt{results/bonus/}.
 
-\subsection{Model interpretation (1.25\%)}
-The full run did not save weights. On November 28, 2026, I retrained the scratch CNN and ImageNet-initialized MobileNetV2 separately on the pilot's fixed split of 2,000 patches (1,400 training, 300 validation, and 300 test). Each fit used five epochs, seed 42, batches of 64, Adam at $10^{-3}$, random flips, no loader workers, and five OpenMP threads on Apple Silicon with PyTorch 2.5.1 and torchvision 0.20.1. The archive hash and split hash match the saved dataset archive and pilot split, respectively. The scores and maps below belong to these new checkpoints, not the original full run or the two pilot fits.
-
-\input{bonus_model_results.tex}
-
-I implemented Grad-CAM~\cite{selvaraju2017} with PyTorch gradients. It uses the predicted class logit to weight the feature maps at the CNN's last convolution ($32\times32$) or MobileNetV2's last convolution block ($7\times7$). On reload, each checkpoint reproduced its saved test confusion matrix and error paths. For each available outcome, the gallery uses the first filename alphabetically in that category. The run records include the image IDs, scores, epoch logs, and checkpoint SHA-256 values.
-
-\clearpage
 \begin{center}
-\includegraphics[width=\textwidth]{figures/gradcam_gallery.png}
+\includegraphics[width=.79\textwidth]{figures/notebook_flip_pilot.png}
 \par\smallskip
-\refstepcounter{figure}\label{fig:bonus-gradcam}
-\small\textbf{Fig.~\thefigure.} Grad-CAM from the separate 2,000-patch checkpoint fits. TP and TN are correct crack and no-crack predictions. FP is a false alarm and FN is a missed crack. Dataset images by \"Ozgenel~\cite{ozgenel2018data}, CC BY 4.0.\par
+\refstepcounter{figure}\label{fig:bonus-tracking}
+\small\textbf{Fig.~\thefigure.} Jupyter cell output from the two saved confusion matrices in the flip pilot. On the same 300 test patches, training with flips reduced missed cracks from seven to one and increased false alarms from two to three.\par
 \end{center}
-
-\input{bonus_visual_reading.tex}
 
 \subsection{Runnable demonstration (1.25\%)}
 The local browser app accepts JPEG, PNG, or WebP and shows the chosen model's prediction and softmax score. That score has not been calibrated against how often predictions like it are correct. Before loading a checkpoint, the app checks it against the saved run and uses the matching test preprocessing. The
@@ -44,8 +27,32 @@ cover setup, the
 and optional retraining. The dataset and weight files are not tracked in Git.
 
 \begin{center}
-\includegraphics[width=.56\textwidth]{figures/demo_browser.png}
+\includegraphics[width=.49\textwidth]{figures/demo_browser.png}
 \par\smallskip
 \refstepcounter{figure}\label{fig:bonus-demo}
 \small\textbf{Fig.~\thefigure.} Screenshot from a held-out image upload to the running demo. I tested both checkpoints on real crack and no-crack patches. The saved upload tests include scores for each image and show that the app rejects a corrupt file.\par
+\end{center}
+
+\clearpage
+\subsection{Model interpretation (1.25\%)}
+The full run did not save weights. On November 28, 2026, I retrained the scratch CNN and ImageNet-initialized MobileNetV2 separately on the pilot's fixed split of 2,000 patches (1,400 training, 300 validation, and 300 test). Each fit used five epochs, seed 42, batches of 64, Adam at $10^{-3}$, random flips, no loader workers, and five OpenMP threads on Apple Silicon with PyTorch 2.5.1 and torchvision 0.20.1. The archive hash and split hash match the saved dataset archive and pilot split, respectively. The scores and maps below belong to these new checkpoints, not the original full run or the two pilot fits.
+
+\input{bonus_model_results.tex}
+
+I implemented Grad-CAM~\cite{selvaraju2017} with PyTorch gradients. It uses the predicted class logit to weight the feature maps at the CNN's last convolution ($32\times32$) or MobileNetV2's last convolution block ($7\times7$). On reload, each checkpoint reproduced its saved test confusion matrix and error paths. For each available outcome, the gallery uses the first filename alphabetically in that category. The run records include the image IDs, scores, epoch logs, and checkpoint SHA-256 values.
+
+\begin{center}
+\includegraphics[width=\textwidth]{figures/gradcam_gallery.png}
+\par\smallskip
+\refstepcounter{figure}\label{fig:bonus-gradcam}
+\small\textbf{Fig.~\thefigure.} Grad-CAM from the separate 2,000-patch checkpoint fits. TP and TN are correct crack and no-crack predictions. FP is a false alarm and FN is a missed crack. Dataset images by \"Ozgenel~\cite{ozgenel2018data}, CC BY 4.0.\par
+\end{center}
+
+\input{bonus_visual_reading.tex}
+
+\begin{center}
+\includegraphics[width=.78\textwidth]{figures/notebook_paired_gradcam.png}
+\par\smallskip
+\refstepcounter{figure}\label{fig:bonus-paired-gradcam}
+\small\textbf{Fig.~\thefigure.} Jupyter cell output for \texttt{Positive/10141\_1.jpg}, a test patch shared by both 2,000-patch checkpoints. The CNN highlights the crack and classifies it correctly. MobileNetV2 highlights nearby concrete and narrowly predicts no crack. Scores are uncalibrated. Dataset image by \"Ozgenel~\cite{ozgenel2018data}, CC BY 4.0.\par
 \end{center}
